@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="docs/assets/hero-overview.svg" width="100%"
-       alt="EndoTarget Evidence — donor-level endometriosis target ranking with matched host tissue and human genetics" />
+       alt="EndoTarget Evidence ranks endometriosis lesion signals. All 13 naive bulk hits failed matched host control, and the integrated ranking gained 31.4 percentage points in cross-cohort direction agreement." />
 </h1>
 
 <p align="center">

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390" role="img" aria-labelledby="title desc" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif">
-  <title id="title">EndoTarget Evidence — evaluation pipeline and results</title>
-  <desc id="desc">Across paired peritoneal lesions and unaffected peritoneum, the integrated ranking gained 31.4 percentage points in direction agreement over naive expression in the paired-subject bootstrap.</desc>
+  <title id="title">Host-controlled scRNA-seq filters 13/13 false endometriosis hits</title>
+  <desc id="desc">All 13 naive bulk hits failed the matched host-control criterion. Across paired peritoneal lesions and unaffected peritoneum, the integrated ranking gained 31.4 percentage points in direction agreement over naive expression in the paired-subject bootstrap.</desc>
   <defs>
     <clipPath id="frame"><rect x="1" y="1" width="1198" height="388" rx="12"/></clipPath>
     <marker id="arrow" viewBox="0 0 8 10" refX="7" refY="5" markerWidth="8" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
@@ -29,8 +29,8 @@
   </g>
   <g>
     <text x="336" y="35" font-size="11" fill="#7A8086" font-weight="700" letter-spacing="1.2">SINGLE-CELL GENOMICS  /  TARGET PRIORITIZATION</text>
-    <text x="335" y="71" font-size="26" fill="#03522D" font-weight="700">Test lesion signals against matched host tissue</text>
-    <text x="336" y="99" font-size="14" fill="#575757">Use donor-level tissue contrasts to identify signals that persist against unaffected peritoneum.</text>
+    <text x="336" y="71" font-size="25" fill="#03522D" font-weight="700">Host-controlled scRNA-seq filters 13/13 false endometriosis hits</text>
+    <text x="336" y="99" font-size="14" fill="#575757">Donor-level lesion decontamination + human genetics boosts cross-cohort agreement by +31.4 pp.</text>
   </g>
   <g aria-label="Donor-Level scRNA-seq → Host Decontamination → Niche Crosstalk &amp; Network → Human Genetics Triangulation">
     <path d="M893 149 H1021" fill="none" stroke="#212427" stroke-width="1.5" marker-end="url(#arrow)"/>
@@ -68,7 +68,7 @@
     <g>
       <text x="360" y="298" font-size="38" fill="#197A56" font-weight="700">13/13</text>
       <text x="360" y="326" font-size="15" fill="#212427" font-weight="700">Naive bulk hits</text>
-      <text x="360" y="346" font-size="13" fill="#575757">Failed matched host control</text>
+      <text x="360" y="346" font-size="13" fill="#575757">failed host control</text>
     </g>
     <g>
       <text x="640" y="298" font-size="38" fill="#03522D" font-weight="700">+31.4 pp</text>
