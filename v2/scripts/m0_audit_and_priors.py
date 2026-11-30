@@ -900,10 +900,7 @@ def main():
     hgnc_path = raw / "reference/hgnc_complete_set.tsv"
     hgnc = load_hgnc(hgnc_path)
 
-    v1_ledger = pathlib.Path(
-        "/home/seedna2/.gemini/antigravity/brain/c94c7cdc-dbd8-40be-8165-c1c697fb97c6"
-        "/scratch/repos/endotarget-evidence/manifests/cohort_extension_eutopic_donor_ledger.tsv"
-    )
+    v1_ledger = ROOT.parent / "manifests" / "cohort_extension_eutopic_donor_ledger.tsv"
 
     g179 = audit_gse179640(raw / "metadata/GSE179640")
     g213 = audit_gse213216(raw / "metadata/GSE213216", v1_ledger)
