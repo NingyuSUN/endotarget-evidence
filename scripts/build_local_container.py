@@ -11,7 +11,8 @@ import subprocess
 if os.environ.get('WSL_DISTRO_NAME') != 'EndoTargetRuntime' or os.geteuid() != 0:
     raise SystemExit('Refuse outside root in EndoTargetRuntime')
 root = pathlib.Path('/home/analyst/te')
-if not root.samefile('/mnt/g/projects/te'):
+project_source = pathlib.Path(os.environ.get('ENDOTARGET_SOURCE_DIR', '/mnt/g/projects/te'))
+if not root.samefile(project_source):
     raise SystemExit('Project bind missing')
 env = dict(os.environ, DOCKER_HOST='unix:///run/endotarget-docker.sock')
 subprocess.run(['docker', 'info'], env=env, check=True, stdout=subprocess.DEVNULL)

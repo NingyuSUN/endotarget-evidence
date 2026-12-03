@@ -5,9 +5,10 @@ All commands must execute from /home/analyst/te on SRV01.
 """
 import argparse
 def cached_features():
-    import sys,pathlib,json,csv,hashlib,collections,h5py
+    import sys,os,pathlib,json,csv,hashlib,collections,h5py
     sys.path.insert(0,str(pathlib.Path(__file__).parent));import heca_h5_metadata as m
-    m.OUT=pathlib.Path("/home/analyst/te/data/metadata/heca_h5/heca_count_probe");m.BLOCK=262144
+    root=pathlib.Path(os.environ.get("ENDOTARGET_ROOT") or ("/home/analyst/te" if pathlib.Path("/home/analyst/te").exists() else pathlib.Path(__file__).resolve().parent.parent))
+    m.OUT=root/"data/metadata/heca_h5/heca_count_probe";m.BLOCK=262144
     r=m.BoundedRange();m.LIMIT=r.cached
     out=m.OUT/"features_cached.tsv"
     with h5py.File(r,"r") as f:
@@ -22,7 +23,7 @@ def cached_features():
       w=csv.writer(h,delimiter="\t");w.writerow(["feature_index","source_symbol","source_ensembl_ids","source_ensembl_id_count","library_gene_id_columns_read","library_gene_id_column_count"])
       w.writerows((i,n,";".join(sorted(s)),len(s),";".join(used),51) for i,(n,s) in enumerate(zip(names,sets)))
      result={"n_features":len(names),"unique_symbols":len(set(names)),"gene_id_columns_read":used,"gene_id_columns_unread":failed,"source_id_set_sizes":dict(collections.Counter(len(s) for s in sets)),"path":str(out),"sha256":hashlib.sha256(out.read_bytes()).hexdigest(),"new_network_bytes":r.transferred}
-     pathlib.Path("/home/analyst/te/receipts/heca_counts_cached_features.json").write_text(json.dumps(result,indent=2)+"\n")
+     (root/"receipts/heca_counts_cached_features.json").write_text(json.dumps(result,indent=2)+"\n")
      print(json.dumps(result,indent=2))
     
 def numeric_probe():

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Bounded obs-only anonymous HDF5 probe; expression datasets never opened."""
-import argparse, collections, csv, hashlib, io, json, pathlib, platform, time
+import argparse, collections, csv, hashlib, io, json, os, pathlib, platform, time
 import h5py, numpy as np, requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-ROOT=pathlib.Path("/home/analyst/te"); OUT=ROOT/"data/metadata/heca_h5"
+ROOT=pathlib.Path(os.environ.get("ENDOTARGET_ROOT") or ("/home/analyst/te" if pathlib.Path("/home/analyst/te").exists() else pathlib.Path(__file__).resolve().parent.parent)); OUT=ROOT/"data/metadata/heca_h5"
 URL="https://cellgeni.cog.sanger.ac.uk/vento/reproductivecellatlas/endometriumAtlasV2_nuclei.h5ad"
 SIZE=8739186814; LIMIT=150*1024*1024; BLOCK=65536
 def clean(x):

@@ -130,10 +130,19 @@ research brief present the completed study.
   sets, protocol, configuration, code and tests committed (a185b41), freeze receipt (fb82ac3),
   one run on the analysis host against the receipted pseudobulk counts, outputs and results
   receipt (92cade0), report and documentation.
-
-Some frozen documents
-
-Some frozen documents
+- **Public hygiene & script hardening addendum.** Two residual workstation strings in
+  `reports/mde_analysis/v1_discovery_provenance.json` were replaced with the `/home/analyst/te`
+  placeholder (leaving historical `receipts/mde_analysis_results.json` hashes as the original
+  execution record, matching the 15 October convention above). In `v2/scripts/`, hardcoded
+  local GTEx CLI / `uv` paths in `evaluate_locked.py` were replaced with `shutil.which("uv")`,
+  `ENDOTARGET_GTEX_CLI`, and a public GTEx v10 REST fallback; `test_genetic_set_enrichment`
+  explicitly distinguishes `expr_matched_perm_p` vs `unmatched_perm_p`; and `endotarget_lib.py`
+  fixes the `rho <= 1e-6` multi-sample diagonal whitening identity (`W_half[idxs, idxs] = 1.0`).
+  All original Stage 1–3 receipts (`v2/receipts/protocol_freeze.json`,
+  `v2/receipts/prediction_seal.json`, `v2/receipts/external_cohorts_data.json`, and
+  `v2/receipts/locked_evaluation_v2.json`), candidate tables, evaluation summaries, and figures
+  are preserved byte-identical; post-seal script SHA-256s are recorded in
+  [v2/receipts/public_sanitization_addendum.json](../v2/receipts/public_sanitization_addendum.json).
 
 Some frozen documents include status statements and relative links appropriate to
 their original version; they are not current execution instructions. The

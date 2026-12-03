@@ -84,7 +84,7 @@
 
 ### 5.1 分细胞室与跨队列人类内异症遗传富集
 
-| 队列与病灶细胞室对比 | Open Targets 遗传分 `>= 0.5` 平均百分位（`Mann–Whitney p`, `表达匹配置换 p`） | Rahmioglu 2023 可信集最近基因 平均百分位（`Mann–Whitney p`, `置换 p`） | 综合人类遗传先验（`404` 基因集）平均百分位（`Mann–Whitney p`） |
+| 队列与病灶细胞室对比 | Open Targets 遗传分 `>= 0.5` 平均百分位（`Mann–Whitney p`, `置换 p†`） | Rahmioglu 2023 可信集最近基因 平均百分位（`Mann–Whitney p`, `置换 p†`） | 综合人类遗传先验（`404` 基因集）平均百分位（`Mann–Whitney p`） |
 |---|---|---|---|
 | `GSE141549` 宿主对照配对 `PeL vs PP`（`n=20`） | **`63.0%`**（`6.0e-4`, `0.0020`） | **`61.5%`**（`6.4e-5`, `0.0005`） | **`56.0%`**（`2.9e-5`） |
 | `GSE213216` 外部单细胞 `stromal_fibroblast` | **`62.9%`**（`0.0012`, `0.0010`） | **`59.1%`**（`0.0019`, `0.0005`） | **`55.7%`**（`1.9e-4`） |
@@ -93,6 +93,8 @@
 | `GSE179640` 发现队列 `epithelial` | `55.0%`（`0.122`, `0.175`） | `53.9%`（`0.117`, `0.176`） | **`53.1%`**（`0.0277`） |
 | `GSE179640` 发现队列 `stromal_fibroblast`（朴素） | `53.6%`（`0.201`, `0.088`） | `52.3%`（`0.235`, `0.212`） | `49.8%`（`0.556`） |
 | `GSE179640` 发现队列 `myeloid_macrophage` | `53.0%`（`0.242`, `0.243`） | `52.9%`（`0.200`, `0.089`） | `50.9%`（`0.295`） |
+
+> † `置换 p` 在 `GSE213216` 各细胞室中采用十等分表达量匹配抽样（`AveExpr`），而在锁定的 Stage 3 运行中 `GSE179640` 与 `GSE141549` 未传入 `AveExpr`，对应无分层全集随机置换。已冻结的 `reports/locked_evaluation_summary_v2.json` 为保持字节级密封链不变保留了原字段名 `expr_matched_perm_p`，而 `scripts/evaluate_locked.py` 在新运行中已显式区分输出 `expr_matched_perm_p` 与 `unmatched_perm_p`。
 
 ### 5.2 分级靶点证据档案（`reports/target_dossiers.tsv` 与 `target_dossiers_extended_panel.tsv`）
 

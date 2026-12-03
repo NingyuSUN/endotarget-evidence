@@ -148,8 +148,10 @@ class RankingTests(unittest.TestCase):
             with self.subTest(edges=edges), self.assertRaises(ValueError):
                 m.rank(rows, [edge(1, 2)] + edges, test_min_universe=2)
 
+    @unittest.skipUnless((ROOT / "envs/m0-h5/bin/python").is_file(), "Host-specific interpreter envs/m0-h5/bin/python not installed")
     def test_real_cli_synthetic_only_outputs_complete_same_universe(self):
         m = impl(self)
+        (ROOT / "work").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="ranking-test-", dir=ROOT / "work") as tmp:
             folder = pathlib.Path(tmp)
             de, edges, out = folder/"de.tsv", folder/"edges.tsv.gz", folder/"ranks"
@@ -204,6 +206,7 @@ class RankingTests(unittest.TestCase):
 
     def test_tsv_headers_duplicate_columns_extra_or_missing_fields_fail(self):
         m = impl(self)
+        (ROOT / "work").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="ranking-schema-", dir=ROOT/"work") as tmp:
             p = pathlib.Path(tmp)/"bad.tsv"
             for content in ["gene_id\tt\tt\n", "gene_id\tlogFC\tt\tP.Value\tadj.P.Val\tAveExpr\n"+gene(1)+"\t1\t1\t.1\t.2\t4\textra\n", "gene_id\tlogFC\tt\tP.Value\tadj.P.Val\tAveExpr\n"+gene(1)+"\t1\t1\t.1\t.2\n"]:

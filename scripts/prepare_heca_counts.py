@@ -4,7 +4,7 @@ import argparse,collections,csv,gzip,hashlib,inspect,io,json,os,pathlib,platform
 EXECUTION_SCRIPT_SHA=None
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np,requests
-ROOT=pathlib.Path("/home/analyst/te"); OUT=ROOT/"data/processed/heca"
+ROOT=pathlib.Path(os.environ.get("ENDOTARGET_ROOT") or ("/home/analyst/te" if pathlib.Path("/home/analyst/te").exists() else pathlib.Path(__file__).resolve().parent.parent)); OUT=ROOT/"data/processed/heca"
 RAW=ROOT/"data/metadata/heca_h5/heca_count_raw_archives"
 DISK_RESERVE=20*1024**3; RSS_LIMIT_KIB=12*1024**2
 def sha(path):

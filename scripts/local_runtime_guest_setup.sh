@@ -5,7 +5,8 @@ if [[ "${WSL_DISTRO_NAME:-}" != "EndoTargetRuntime" ]] || [[ "$(id -u)" != 0 ]];
   echo "Refuse setup outside root in EndoTargetRuntime" >&2
   exit 64
 fi
-project=/mnt/g/projects/te
+project="${ENDOTARGET_SOURCE_DIR:-/mnt/g/projects/te}"
+export ENDOTARGET_SOURCE_DIR="$project"
 runtime=/opt/endotarget-local
 test -d "$project/.git"
 mkdir -p "$runtime" /home/analyst/te
@@ -57,7 +58,7 @@ root=pathlib.Path('/home/analyst/te')
 d={'created_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),
    'distribution':os.environ.get('WSL_DISTRO_NAME'),'execution_location':'LOCAL_PROJECT_WSL',
    'virtual_disk_host_location':r'G:\projects\te\work\local-runtime\distro',
-   'project_mount':'/home/analyst/te','project_source':'/mnt/g/projects/te',
+   'project_mount':'/home/analyst/te','project_source':os.environ.get('ENDOTARGET_SOURCE_DIR','/mnt/g/projects/te'),
    'uid':1003,'gid':1004,'policy_rc_d_exit':101,'docker_daemon_started':False,
    'docker_client':subprocess.check_output(['docker','--version'],text=True).strip(),
    'java':subprocess.run(['java','-version'],capture_output=True,text=True).stderr.strip(),

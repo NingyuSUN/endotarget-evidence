@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "addendum_date_utc": "2026-12-03",
+  "purpose": "Post-publication workstation path sanitization and prospective GLS/permutation script hardening. All original Stage 1-3 receipts, candidate lists, evaluation summaries, and figures remain byte-identical.",
+  "scientific_outputs_changed": false,
+  "preserved_immutable_seals": {
+    "receipts/protocol_freeze.json": "d05e7a20852bce9dd54d6ff39f466b1482e141378aa2ce4c9055e457b3f31996",
+    "receipts/prediction_seal.json": "37d98e8c49e3e7242dbc5752503779b5e68b0c8d116148994cbd8222a5b7e73f",
+    "receipts/external_cohorts_data.json": "d6596269675c884406215bf7d7094547c7144846893709a1cf86818616326512",
+    "receipts/locked_evaluation_v2.json": "aa3ad1041329b40c2cce50e02ca39b07545c41a61d1c0ba6f580635430929823"
+  },
+  "updated_scripts": {
+    "scripts/endotarget_lib.py": {
+      "original_sealed_sha256": "e08f7d5bb178f489a776ee85b6a87b8a7e619ec3455af6bb4107a3a3a6afc272",
+      "original_sealed_bytes": 30310,
+      "current_sha256": "0f753cbe6ceb2de96772cf966c6f25e9b05376a5055a9f9d93b9c44ed70da37c",
+      "current_bytes": 30304,
+      "change": "Fix rho <= 1e-6 diagonal whitening W_half[idxs, idxs] = 1.0 for m >= 2 donor blocks (committed GSE213216 fit had consensus_rho = 0.159 > 1e-6; sealed outputs unaffected)."
+    },
+    "scripts/evaluate_locked.py": {
+      "original_sealed_sha256": "dc57919d19f0e5eb7b02e110afe38ab72b3929510a10c2a47e3b7de42bb57df1",
+      "current_sha256": "6bf467cbb9bf0755eaf79f6e6b5144e7e185988ac6597d68fc59660c5b6b1b31",
+      "current_bytes": 75585,
+      "change": "Replace workstation GTEx CLI/uv paths with shutil.which('uv') + ENDOTARGET_GTEX_CLI + public GTEx v10 REST fallback, add check_raw_files option to verify_external_data_receipt, and distinguish expr_matched_perm_p vs unmatched_perm_p on prospective runs."
+    }
+  }
+}

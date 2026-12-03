@@ -87,7 +87,7 @@ Across `408` arrays mapped to `19,262` unique `ENSG` genes and deduplicated acro
 
 ### 5.1 Compartment-Resolved Human Genetic Enrichment
 
-| Cohort & Lesion Compartment Contrast | Open Targets Genetic `>= 0.5` Mean Pct (`Mann–Whitney p`, `Expr-Matched Perm p`) | Rahmioglu 2023 Credible Set Mean Pct (`Mann–Whitney p`, `Perm p`) | Combined Human Genetics (`404` Set) Mean Pct (`Mann–Whitney p`) |
+| Cohort & Lesion Compartment Contrast | Open Targets Genetic `>= 0.5` Mean Pct (`Mann–Whitney p`, `Perm p†`) | Rahmioglu 2023 Credible Set Mean Pct (`Mann–Whitney p`, `Perm p†`) | Combined Human Genetics (`404` Set) Mean Pct (`Mann–Whitney p`) |
 |---|---|---|---|
 | `GSE141549` Host-Ctrl `Paired PeL vs PP` (`n=20`) | **`63.0%`** (`6.0e-4`, `0.0020`) | **`61.5%`** (`6.4e-5`, `0.0005`) | **`56.0%`** (`2.9e-5`) |
 | `GSE213216` External scRNA `stromal_fibroblast` | **`62.9%`** (`0.0012`, `0.0010`) | **`59.1%`** (`0.0019`, `0.0005`) | **`55.7%`** (`1.9e-4`) |
@@ -96,6 +96,8 @@ Across `408` arrays mapped to `19,262` unique `ENSG` genes and deduplicated acro
 | `GSE179640` Discovery `epithelial` | `55.0%` (`0.122`, `0.175`) | `53.9%` (`0.117`, `0.176`) | **`53.1%`** (`0.0277`) |
 | `GSE179640` Discovery `stromal_fibroblast` (naive) | `53.6%` (`0.201`, `0.088`) | `52.3%` (`0.235`, `0.212`) | `49.8%` (`0.556`) |
 | `GSE179640` Discovery `myeloid_macrophage` | `53.0%` (`0.242`, `0.243`) | `52.9%` (`0.200`, `0.089`) | `50.9%` (`0.295`) |
+
+> † `Perm p` uses expression-decile-matched permutations (`AveExpr`, 10 deciles) for `GSE213216` compartments and unstratified random gene-universe permutations for `GSE179640` and `GSE141549` (where `AveExpr` was not passed in the sealed Stage 3 run). The frozen `reports/locked_evaluation_summary_v2.json` artifact retains the original `expr_matched_perm_p` field name for byte-exact seal preservation, whereas `scripts/evaluate_locked.py` now emits `expr_matched_perm_p` vs `unmatched_perm_p` explicitly on prospective runs.
 
 ### 5.2 Evidence-Graded Target Dossiers (`reports/target_dossiers.tsv` & `target_dossiers_extended_panel.tsv`)
 

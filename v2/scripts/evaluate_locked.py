@@ -19,9 +19,13 @@ import math
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
+import urllib.parse
+import urllib.request
 from collections import Counter, defaultdict
 
 os.environ["OMP_NUM_THREADS"] = "8"
@@ -58,7 +62,7 @@ from m0_audit_and_priors import load_hgnc, resolve_symbol, write_tsv  # noqa: E4
 from run_discovery_v2 import align_sparse_matrices, fit_paired_donor_voom  # noqa: E402
 
 
-def verify_external_data_receipt(root: pathlib.Path = ROOT) -> dict:
+def verify_external_data_receipt(root: pathlib.Path = ROOT, *, check_raw_files: bool = True) -> dict:
     rec_path = root / "receipts/external_cohorts_data.json"
     if not rec_path.exists():
         raise FileNotFoundError(f"Missing {rec_path}")
@@ -67,14 +71,15 @@ def verify_external_data_receipt(root: pathlib.Path = ROOT) -> dict:
         raise ValueError("external_cohorts_data.json protocol_freeze_sha256 mismatch")
     if rec["prediction_seal_sha256"] != sha256_file(root / "receipts/prediction_seal.json"):
         raise ValueError("external_cohorts_data.json prediction_seal_sha256 mismatch")
-    for fname, info in rec["GSE213216_files"].items():
-        p = root / "data/raw/scrna/GSE213216" / fname
-        if sha256_file(p) != info["sha256"]:
-            raise ValueError(f"SHA-256 mismatch on GSE213216 file {fname}")
-    for fname, info in rec["GSE141549_files"].items():
-        p = root / "data/raw/bulk/GSE141549" / fname
-        if sha256_file(p) != info["sha256"]:
-            raise ValueError(f"SHA-256 mismatch on GSE141549 file {fname}")
+    if check_raw_files:
+        for fname, info in rec["GSE213216_files"].items():
+            p = root / "data/raw/scrna/GSE213216" / fname
+            if sha256_file(p) != info["sha256"]:
+                raise ValueError(f"SHA-256 mismatch on GSE213216 file {fname}")
+        for fname, info in rec["GSE141549_files"].items():
+            p = root / "data/raw/bulk/GSE141549" / fname
+            if sha256_file(p) != info["sha256"]:
+                raise ValueError(f"SHA-256 mismatch on GSE141549 file {fname}")
     return rec
 
 
@@ -569,6 +574,7 @@ def test_genetic_set_enrichment(
             draw = np.concatenate([rng.choice(by_bin[b], size=cnt, replace=False) for b, cnt in need.items() if cnt > 0])
             perm_means[p_i] = float(stat_vec[draw].mean())
         emp_p = float((1 + (perm_means >= obs_mean).sum()) / (1 + n_perm))
+        perm_key = "expr_matched_perm_p" if expr_vec is not None else "unmatched_perm_p"
         res[sname] = {
             "n_in_universe": int(len(in_idx)),
             "mean_score_in_set": round(obs_mean, 5),
@@ -576,55 +582,90 @@ def test_genetic_set_enrichment(
             "fold_enrichment_mean": round(obs_mean / max(float(out_vals.mean()), 1e-8), 4),
             "mean_rank_percentile": round(obs_mean_pct, 2),
             "mannwhitney_p_one_sided": float(mw.pvalue),
-            "expr_matched_perm_p": round(emp_p, 5),
+            "permutation_stratification": "expression_deciles" if expr_vec is not None else "unmatched",
+            perm_key: round(emp_p, 5),
         }
     return res
 
 
+def _gtex_rest_json(endpoint: str, params: dict[str, str]) -> dict | list | None:
+    url = f"https://gtexportal.org/api/v2/{endpoint}?{urllib.parse.urlencode(params)}"
+    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "endotarget-v2/2.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return None
+
+
 def query_gtex_for_dossier_genes(symbols: list[str]) -> dict[str, dict]:
     """Query GTEx v10 baseline expression and cis-eQTLs in Uterus, Cultured fibroblasts, and Ovary
-    using the official gtex_cli.py skill wrapper."""
-    gtex_cli = pathlib.Path("/home/seedna2/.gemini/config/plugins/genomics/skills/gtex_database/scripts/gtex_cli.py")
-    uv_bin = pathlib.Path("/home/seedna2/.local/bin/uv")
+    using an optional ENDOTARGET_GTEX_CLI helper (via uv) or the public GTEx Portal v10 REST API."""
     cache_path = ROOT / "data/raw/genetics/gtex/dossier_gtex_cache.json"
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
 
-    if not gtex_cli.exists() or not uv_bin.exists():
+    missing = [sym for sym in symbols if sym not in cache]
+    if not missing:
         return cache
 
-    for sym in symbols:
-        if sym in cache:
-            continue
-        id_out = pathlib.Path(f"/tmp/gtex_v2_id_{sym}.json")
-        expr_out = pathlib.Path(f"/tmp/gtex_v2_expr_{sym}.json")
-        eqtl_out = pathlib.Path(f"/tmp/gtex_v2_eqtl_{sym}.json")
-        for p in (id_out, expr_out, eqtl_out):
-            if p.exists():
-                p.unlink()
-        subprocess.run(
-            [str(uv_bin), "run", str(gtex_cli), "resolve-gencode-id", sym, "--output", str(id_out)],
-            check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        )
-        if not id_out.exists():
-            continue
-        id_data = json.loads(id_out.read_text(encoding="utf-8"))
-        gid = id_data.get("gencode_id") if isinstance(id_data, dict) else None
-        if not gid:
-            continue
-        subprocess.run(
-            [str(uv_bin), "run", str(gtex_cli), "get-median-expression", gid, "--output", str(expr_out)],
-            check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        )
-        subprocess.run(
-            [str(uv_bin), "run", str(gtex_cli), "get-gene-eqtls", gid, "--output", str(eqtl_out)],
-            check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        )
-        rec = {"gencode_id": gid, "tpm_Uterus": None, "tpm_Fibroblasts": None, "tpm_Ovary": None,
-               "eqtls_Uterus": 0, "eqtls_Fibroblasts": 0, "eqtls_Ovary": 0}
-        if expr_out.exists():
-            ed = json.loads(expr_out.read_text(encoding="utf-8"))
-            erows = ed if isinstance(ed, list) else ed.get("data", [])
+    gtex_cli_env = os.environ.get("ENDOTARGET_GTEX_CLI", "").strip()
+    gtex_cli = pathlib.Path(gtex_cli_env) if gtex_cli_env else None
+    uv_bin = shutil.which("uv")
+    use_cli = bool(gtex_cli and gtex_cli.is_file() and uv_bin)
+
+    updated = False
+    with tempfile.TemporaryDirectory(prefix="gtex_v2_") as tmp_dir:
+        tmp_root = pathlib.Path(tmp_dir)
+        for sym in missing:
+            gid = None
+            erows: list[dict] = []
+            qrows: list[dict] = []
+            if use_cli and gtex_cli is not None and uv_bin is not None:
+                id_out = tmp_root / f"id_{sym}.json"
+                expr_out = tmp_root / f"expr_{sym}.json"
+                eqtl_out = tmp_root / f"eqtl_{sym}.json"
+                subprocess.run(
+                    [uv_bin, "run", str(gtex_cli), "resolve-gencode-id", sym, "--output", str(id_out)],
+                    check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+                if id_out.exists():
+                    id_data = json.loads(id_out.read_text(encoding="utf-8"))
+                    gid = id_data.get("gencode_id") if isinstance(id_data, dict) else None
+                if gid:
+                    subprocess.run(
+                        [uv_bin, "run", str(gtex_cli), "get-median-expression", gid, "--output", str(expr_out)],
+                        check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    )
+                    subprocess.run(
+                        [uv_bin, "run", str(gtex_cli), "get-gene-eqtls", gid, "--output", str(eqtl_out)],
+                        check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    )
+                    if expr_out.exists():
+                        ed = json.loads(expr_out.read_text(encoding="utf-8"))
+                        erows = ed if isinstance(ed, list) else ed.get("data", [])
+                    if eqtl_out.exists():
+                        qd = json.loads(eqtl_out.read_text(encoding="utf-8"))
+                        qrows = qd if isinstance(qd, list) else qd.get("data", [])
+            else:
+                ref_payload = _gtex_rest_json("reference/gene", {"geneId": sym, "gencodeVersion": "v26", "genomeBuild": "GRCh38/hg38"})
+                ref_rows = ref_payload.get("data", []) if isinstance(ref_payload, dict) else []
+                for item in ref_rows:
+                    if str(item.get("geneSymbol", "")).upper() == sym.upper() and item.get("gencodeId"):
+                        gid = str(item["gencodeId"])
+                        break
+                if not gid and ref_rows and ref_rows[0].get("gencodeId"):
+                    gid = str(ref_rows[0]["gencodeId"])
+                if gid:
+                    ed = _gtex_rest_json("expression/medianGeneExpression", {"gencodeId": gid, "datasetId": "gtex_v10"})
+                    erows = ed.get("data", []) if isinstance(ed, dict) else []
+                    qd = _gtex_rest_json("association/singleTissueEqtl", {"gencodeId": gid, "datasetId": "gtex_v10"})
+                    qrows = qd.get("data", []) if isinstance(qd, dict) else []
+
+            if not gid:
+                continue
+            rec = {"gencode_id": gid, "tpm_Uterus": None, "tpm_Fibroblasts": None, "tpm_Ovary": None,
+                   "eqtls_Uterus": 0, "eqtls_Fibroblasts": 0, "eqtls_Ovary": 0}
             for r in erows:
                 tid = r.get("tissueSiteDetailId", "")
                 if tid == "Uterus":
@@ -633,9 +674,6 @@ def query_gtex_for_dossier_genes(symbols: list[str]) -> dict[str, dict]:
                     rec["tpm_Fibroblasts"] = round(float(r.get("median", 0.0)), 2)
                 elif tid == "Ovary":
                     rec["tpm_Ovary"] = round(float(r.get("median", 0.0)), 2)
-        if eqtl_out.exists():
-            qd = json.loads(eqtl_out.read_text(encoding="utf-8"))
-            qrows = qd if isinstance(qd, list) else qd.get("data", [])
             for r in qrows:
                 tid = r.get("tissueSiteDetailId", "")
                 if tid == "Uterus":
@@ -644,9 +682,11 @@ def query_gtex_for_dossier_genes(symbols: list[str]) -> dict[str, dict]:
                     rec["eqtls_Fibroblasts"] += 1
                 elif tid == "Ovary":
                     rec["eqtls_Ovary"] += 1
-        cache[sym] = rec
+            cache[sym] = rec
+            updated = True
 
-    cache_path.write_text(json.dumps(cache, indent=2) + "\n", encoding="utf-8")
+    if updated:
+        cache_path.write_text(json.dumps(cache, indent=2) + "\n", encoding="utf-8")
     return cache
 
 

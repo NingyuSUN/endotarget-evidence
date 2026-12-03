@@ -304,8 +304,9 @@ def main():
     validate_image(args.image)
     if os.environ.get('WSL_DISTRO_NAME') != 'EndoTargetRuntime' or os.geteuid() != 0:
         raise SystemExit('Refuse outside root in EndoTargetRuntime')
-    if not ROOT.samefile('/mnt/g/projects/te') or pathlib.Path(__file__).resolve().parent.parent != ROOT.resolve():
-        raise SystemExit('Expected EndoTargetRuntime local G: project bind')
+    project_source = pathlib.Path(os.environ.get('ENDOTARGET_SOURCE_DIR', '/mnt/g/projects/te'))
+    if not ROOT.samefile(project_source) or pathlib.Path(__file__).resolve().parent.parent != ROOT.resolve():
+        raise SystemExit(f'Expected EndoTargetRuntime local project bind from {project_source}')
     receipt_path = ROOT / 'receipts/local_primary_container_replay.json'
     if receipt_path.exists():
         raise SystemExit('Preserve existing real replay receipt; no automatic repeat')

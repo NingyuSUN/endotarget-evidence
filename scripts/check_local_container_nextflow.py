@@ -271,8 +271,9 @@ def main():
     validate_image(args.image)
     if os.environ.get('WSL_DISTRO_NAME') != 'EndoTargetRuntime' or os.geteuid() != 0:
         raise SystemExit('Refuse outside root in EndoTargetRuntime')
-    if not ROOT.samefile('/mnt/g/projects/te') or pathlib.Path(__file__).resolve().parent.parent != ROOT.resolve():
-        raise SystemExit('Expected local project bind /mnt/g/projects/te -> /home/analyst/te')
+    project_source = pathlib.Path(os.environ.get('ENDOTARGET_SOURCE_DIR', '/mnt/g/projects/te'))
+    if not ROOT.samefile(project_source) or pathlib.Path(__file__).resolve().parent.parent != ROOT.resolve():
+        raise SystemExit(f'Expected local project bind {project_source} -> /home/analyst/te')
     receipt_path = ROOT / 'receipts/local_container_nextflow.json'
     if receipt_path.exists():
         raise SystemExit('Preserve existing local container receipt; choose review before rerun')

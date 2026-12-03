@@ -18,8 +18,12 @@ except ModuleNotFoundError as error:
 SOURCE = '4cc7580851cbfcb776385ac0ae858fe5f81e818b'
 OLD_README = 'd73153d84255856c794640814c9c43a4b522c88b64e0aab8099dabea4588273e'
 ARCHIVE = 'docs/archive/README_srv01_4cc7580.md'
+HAS_SOURCE_COMMIT = (
+    subprocess.run(['git', '-C', str(REPO), 'cat-file', '-e', SOURCE + '^{commit}'], capture_output=True).returncode == 0
+)
 
 
+@unittest.skipUnless(HAS_SOURCE_COMMIT, f'Original pre-revision commit {SOURCE[:7]} is not in public git history')
 class LocalDeliveryBoundaries(unittest.TestCase):
     def setUp(self):
         self.assertIsNotNone(delivery, 'Delivery verifier feature has not been implemented')

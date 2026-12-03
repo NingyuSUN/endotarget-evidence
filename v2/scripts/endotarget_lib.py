@@ -673,7 +673,7 @@ def limma_duplicate_correlation_gls(
     for idxs in blocks.values():
         m = len(idxs)
         if m == 1 or rho <= 1e-6:
-            W_half[idxs[0], idxs[0]] = 1.0
+            W_half[idxs, idxs] = 1.0
         else:
             V = (1.0 - rho) * np.eye(m) + rho * np.ones((m, m))
             eigvals, eigvecs = np.linalg.eigh(V)

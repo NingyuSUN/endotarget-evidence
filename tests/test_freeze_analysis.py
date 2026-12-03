@@ -5,6 +5,7 @@ spec=importlib.util.spec_from_file_location("freeze_analysis",ROOT/"scripts/free
 mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
 class FreezeTests(unittest.TestCase):
     def setUp(self):
+        (ROOT/"tmp").mkdir(exist_ok=True)
         self.temp=tempfile.TemporaryDirectory(dir=ROOT/"tmp")
         self.base=Path(self.temp.name)
         self.de=self.base/"de";self.rank=self.base/"ranking";self.null=self.base/"nulls"

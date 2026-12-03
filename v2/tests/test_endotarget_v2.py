@@ -32,7 +32,7 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-for _opt_mod in ("anndata", "h5py", "scanpy"):
+for _opt_mod in ("anndata", "h5py", "openpyxl", "scanpy"):
     if _opt_mod not in sys.modules:
         try:
             __import__(_opt_mod)
@@ -43,10 +43,16 @@ for _opt_mod in ("anndata", "h5py", "scanpy"):
             sys.modules[_opt_mod] = _stub
 
 from endotarget_lib import (  # noqa: E402
+    ebayes_moderated_ols,
+    limma_duplicate_correlation_gls,
     limma_voom_fit,
     rwr_propagate,
     squeeze_var,
     trigamma_inverse,
+)
+from evaluate_locked import (  # noqa: E402
+    test_genetic_set_enrichment as _run_genetic_set_enrichment,
+    verify_external_data_receipt,
 )
 from fetch_external_cohorts import verify_prediction_seal  # noqa: E402
 from freeze_protocol import sha256_file, verify_protocol_freeze  # noqa: E402
@@ -58,6 +64,7 @@ def test_cryptographic_sha256_chain():
     seal = verify_prediction_seal(ROOT)
     freeze_sha = sha256_file(ROOT / "receipts/protocol_freeze.json")
     seal_sha = sha256_file(ROOT / "receipts/prediction_seal.json")
+    ext_data_sha = sha256_file(ROOT / "receipts/external_cohorts_data.json")
 
     assert seal["protocol_freeze_sha256"] == freeze_sha
     assert freeze["attestations"]["discovery_expression_downloaded"] is False
@@ -65,9 +72,29 @@ def test_cryptographic_sha256_chain():
     assert seal["attestations"]["external_GSE213216_downloaded_or_read"] is False
     assert seal["attestations"]["external_GSE141549_expression_downloaded_or_read"] is False
 
+    ext_rec = verify_external_data_receipt(ROOT, check_raw_files=False)
+    assert ext_rec["protocol_freeze_sha256"] == freeze_sha
+    assert ext_rec["prediction_seal_sha256"] == seal_sha
+
     eval_rec = json.loads((ROOT / "receipts/locked_evaluation_v2.json").read_text(encoding="utf-8"))
     assert eval_rec["protocol_freeze_sha256"] == freeze_sha
     assert eval_rec["prediction_seal_sha256"] == seal_sha
+    assert eval_rec["external_cohorts_data_sha256"] == ext_data_sha
+
+    eval_sum = json.loads((ROOT / "reports/locked_evaluation_summary_v2.json").read_text(encoding="utf-8"))
+    assert eval_sum["locks_verified"]["protocol_freeze_sha256"] == freeze_sha
+    assert eval_sum["locks_verified"]["prediction_seal_sha256"] == seal_sha
+    assert eval_sum["locks_verified"]["external_cohorts_data_sha256"] == ext_data_sha
+
+    addendum = json.loads((ROOT / "receipts/public_sanitization_addendum.json").read_text(encoding="utf-8"))
+    for rel, expected_sha in addendum["preserved_immutable_seals"].items():
+        assert sha256_file(ROOT / rel) == expected_sha
+    assert addendum["updated_scripts"]["scripts/endotarget_lib.py"]["original_sealed_sha256"] == seal["sealed_artifacts"]["scripts/endotarget_lib.py"]["sha256"]
+    assert addendum["updated_scripts"]["scripts/evaluate_locked.py"]["original_sealed_sha256"] == eval_rec["evaluate_script_sha256"]
+    for rel, meta in addendum["updated_scripts"].items():
+        p = ROOT / rel
+        assert sha256_file(p) == meta["current_sha256"]
+        assert p.stat().st_size == meta["current_bytes"]
     for relpath, info in eval_rec["outputs"].items():
         p = ROOT / relpath
         assert p.exists(), f"Missing Stage 3 output {relpath}"
@@ -270,3 +297,76 @@ def test_exact_artifact_and_bilingual_report_consistency():
         txt = (ROOT / doc_rel).read_text(encoding="utf-8")
         for tok in required_tokens:
             assert tok in txt, f"Token {tok!r} missing from {doc_rel}"
+
+
+def test_duplicate_correlation_gls_rho_zero_matches_ols_paired_and_mixed():
+    """Verify consensus rho == 0 applies full m x m identity whitening (exact OLS equivalence) on paired and mixed cohorts."""
+    rng = np.random.default_rng(20261203)
+    n_genes = 80
+
+    # 1. Purely paired cohort (6 donors x 2 samples = 12 samples) with anticorrelated within-donor residuals -> rho clips to 0.0
+    n_pairs = 6
+    x_case = np.array([0, 1] * n_pairs, dtype=np.float64)
+    X_paired = np.column_stack([np.ones(2 * n_pairs), x_case])
+    blocks_paired = np.repeat([f"D{i}" for i in range(n_pairs)], 2)
+    u = rng.normal(0.0, 1.0, size=(n_genes, n_pairs))
+    eps_paired = np.empty((n_genes, 2 * n_pairs), dtype=np.float64)
+    eps_paired[:, 0::2] = u + rng.normal(0.0, 0.2, size=(n_genes, n_pairs))
+    eps_paired[:, 1::2] = -u + rng.normal(0.0, 0.2, size=(n_genes, n_pairs))
+    true_lfc = np.r_[np.full(5, 2.0), np.zeros(n_genes - 5)]
+    M_paired = 5.0 + true_lfc[:, None] * x_case[None, :] + eps_paired
+
+    fit_gls_p = limma_duplicate_correlation_gls(M_paired, X_paired, blocks_paired, coef_idx=1)
+    fit_ols_p = ebayes_moderated_ols(M_paired, X_paired, coef_idx=1, df_override=max(2, n_pairs - X_paired.shape[1]))
+    assert fit_gls_p["consensus_rho"] == 0.0
+    assert np.allclose(fit_gls_p["logFC"], fit_ols_p["logFC"], atol=1e-12)
+    assert np.allclose(fit_gls_p["t"], fit_ols_p["t"], atol=1e-12)
+    assert np.allclose(fit_gls_p["p"], fit_ols_p["p"], atol=1e-12)
+
+    # 2. Mixed paired + unpaired cohort (4 paired donors + 8 unpaired donors = 16 samples, 12 unique donors)
+    x_mix = np.array([0, 1] * 4 + [0, 0, 0, 0, 1, 1, 1, 1], dtype=np.float64)
+    X_mix = np.column_stack([np.ones(len(x_mix)), x_mix])
+    blocks_mix = np.array(
+        [b for i in range(4) for b in (f"P{i}", f"P{i}")] + [f"U{j}" for j in range(8)]
+    )
+    u_mix = rng.normal(0.0, 1.0, size=(n_genes, 4))
+    eps_mix = rng.normal(0.0, 0.5, size=(n_genes, len(x_mix)))
+    eps_mix[:, 0:8:2] = u_mix
+    eps_mix[:, 1:8:2] = -u_mix
+    M_mix = 4.0 + true_lfc[:, None] * x_mix[None, :] + eps_mix
+
+    fit_gls_m = limma_duplicate_correlation_gls(M_mix, X_mix, blocks_mix, coef_idx=1)
+    fit_ols_m = ebayes_moderated_ols(M_mix, X_mix, coef_idx=1, df_override=max(2, 12 - X_mix.shape[1]))
+    assert fit_gls_m["consensus_rho"] == 0.0
+    assert np.allclose(fit_gls_m["logFC"], fit_ols_m["logFC"], atol=1e-12)
+    assert np.allclose(fit_gls_m["t"], fit_ols_m["t"], atol=1e-12)
+
+
+def test_enrichment_distinguishes_matched_vs_unmatched_and_repo_hygiene():
+    """Verify permutation key honors expr_vec presence and zero private workstation strings exist in repo."""
+    genes = [f"ENSG{i:011d}" for i in range(100)]
+    stat_vec = np.linspace(0.1, 5.0, 100)
+    expr_vec = np.linspace(1.0, 12.0, 100)
+    gsets = {"S1": set(genes[-10:])}
+
+    unmatched = _run_genetic_set_enrichment(genes, stat_vec, gsets, expr_vec=None, n_perm=100, seed=7)
+    assert "unmatched_perm_p" in unmatched["S1"]
+    assert "expr_matched_perm_p" not in unmatched["S1"]
+    assert unmatched["S1"]["permutation_stratification"] == "unmatched"
+
+    matched = _run_genetic_set_enrichment(genes, stat_vec, gsets, expr_vec=expr_vec, n_perm=100, seed=7)
+    assert "expr_matched_perm_p" in matched["S1"]
+    assert "unmatched_perm_p" not in matched["S1"]
+    assert matched["S1"]["permutation_stratification"] == "expression_deciles"
+
+    repo_top = ROOT.parent
+    marker = "seed" + "na"
+    tracked = subprocess.check_output(["git", "-C", str(repo_top), "ls-files"], text=True).splitlines()
+    for rel in tracked:
+        p = repo_top / rel
+        if not p.is_file() or p.suffix.lower() in {".gz", ".png", ".pdf", ".xlsx"}:
+            continue
+        raw = p.read_bytes()
+        if b"\0" in raw:
+            continue
+        assert marker not in raw.decode("utf-8", errors="ignore").lower(), f"Private marker leaked in {rel}"

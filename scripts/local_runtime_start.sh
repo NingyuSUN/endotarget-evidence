@@ -3,7 +3,8 @@ set -euo pipefail
 if [[ "${WSL_DISTRO_NAME:-}" != EndoTargetRuntime ]] || [[ "$(id -u)" != 0 ]]; then
   echo "Refuse daemon launch outside root in EndoTargetRuntime" >&2; exit 64
 fi
-project=/mnt/g/projects/te
+project="${ENDOTARGET_SOURCE_DIR:-/mnt/g/projects/te}"
+export ENDOTARGET_SOURCE_DIR="$project"
 runtime=/opt/endotarget-local
 test -f "$runtime/setup.complete"
 test -d "$project/.git"
@@ -45,7 +46,7 @@ docker info >/dev/null
 python3 "$project/scripts/local_runtime_network_snapshot.py" "$runtime/network.after.json"
 python3 - <<'PY'
 import json,pathlib,subprocess,datetime,os,hashlib
-p=pathlib.Path('/mnt/g/projects/te'); r=pathlib.Path('/opt/endotarget-local')
+p=pathlib.Path(os.environ.get('ENDOTARGET_SOURCE_DIR','/mnt/g/projects/te')); r=pathlib.Path('/opt/endotarget-local')
 before=json.loads((r/'network.before.json').read_text())
 after=json.loads((r/'network.after.json').read_text())
 changes={k:{'before':before[k],'after':after[k]} for k in before if before[k]!=after[k]}
@@ -59,7 +60,7 @@ receipt={'created_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),
  'storage_driver':info['Driver'],'docker_root':info['DockerRootDir'],
  'security_options':info.get('SecurityOptions'),'cgroup_driver':info.get('CgroupDriver'),
  'socket':'unix:///run/endotarget-docker.sock','tcp_daemon_listener':False,
- 'project_bind':'/home/analyst/te','project_source':'/mnt/g/projects/te',
+ 'project_bind':'/home/analyst/te','project_source':str(p),
  'network_before':before,'network_after':after,'network_changes':changes,
  'network_unchanged':not changes,'scientific_containers_executed':False,
  'script_sha256':{f:hashlib.sha256((p/f).read_bytes()).hexdigest() for f in

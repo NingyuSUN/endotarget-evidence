@@ -26,13 +26,28 @@ def verify_prediction_seal(root: pathlib.Path = ROOT) -> dict:
     freeze_sha = sha256_file(root / "receipts/protocol_freeze.json")
     if seal["protocol_freeze_sha256"] != freeze_sha:
         raise ValueError("prediction_seal.json protocol_freeze_sha256 mismatch!")
+    addendum_path = root / "receipts/public_sanitization_addendum.json"
+    updated_scripts = (
+        json.loads(addendum_path.read_text(encoding="utf-8")).get("updated_scripts", {})
+        if addendum_path.exists()
+        else {}
+    )
     for relpath, info in seal["sealed_artifacts"].items():
         p = root / relpath
         if not p.exists():
             raise FileNotFoundError(f"Sealed Stage 2 artifact missing: {relpath}")
         actual = sha256_file(p)
-        if actual != info["sha256"]:
-            raise ValueError(f"SHA-256 mismatch on sealed Stage 2 artifact {relpath}: expected {info['sha256']}, got {actual}")
+        if actual == info["sha256"]:
+            continue
+        upd = updated_scripts.get(relpath)
+        if (
+            isinstance(upd, dict)
+            and upd.get("original_sealed_sha256") == info["sha256"]
+            and upd.get("current_sha256") == actual
+            and upd.get("current_bytes") == p.stat().st_size
+        ):
+            continue
+        raise ValueError(f"SHA-256 mismatch on sealed Stage 2 artifact {relpath}: expected {info['sha256']}, got {actual}")
     return seal
 
 

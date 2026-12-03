@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Independent emitted-table/source-ledger consistency check; no model effects."""
-import collections,csv,gzip,hashlib,json,pathlib
-R=pathlib.Path("/home/analyst/te");O=R/"data/processed/heca"
+import collections,csv,gzip,hashlib,json,os,pathlib
+R=pathlib.Path(os.environ.get("ENDOTARGET_ROOT") or ("/home/analyst/te" if pathlib.Path("/home/analyst/te").exists() else pathlib.Path(__file__).resolve().parent.parent));O=R/"data/processed/heca"
 def sha(p):
  h=hashlib.sha256()
  with p.open("rb") as f:

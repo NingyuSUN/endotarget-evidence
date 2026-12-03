@@ -4,7 +4,8 @@ import datetime,hashlib,json,os,pathlib,re,socket,subprocess,time,urllib.request
 if os.environ.get("WSL_DISTRO_NAME")!="EndoTargetRuntime" or os.geteuid()!=0:
     raise SystemExit("Refuse outside root in EndoTargetRuntime")
 root=pathlib.Path("/home/analyst/te")
-if not root.samefile("/mnt/g/projects/te"): raise SystemExit("Project bind missing")
+project_source=pathlib.Path(os.environ.get("ENDOTARGET_SOURCE_DIR","/mnt/g/projects/te"))
+if not root.samefile(project_source): raise SystemExit("Project bind missing")
 env=dict(os.environ,DOCKER_HOST="unix:///run/endotarget-docker.sock")
 build=json.loads((root/"receipts/local_container_build.json").read_text())
 if not build["build_succeeded"]: raise SystemExit("Build not successful")

@@ -14,11 +14,11 @@
     "chain": {
       "model": "work/statistical/discovery_primary/de/model.rds",
       "sha256": "43692814c50fecdd35ec462a281994f394d9551065d2600a8aed8e8889a6ab71",
-      "pinned_via": ["receipts/discovery_rank_freeze.json:artifacts", "receipts/discovery_primary_execution.json:DE_provenance_sha256 -> work/statistical/discovery_primary/de/provenance.json:output_sha256[/home/seedna2/te/work/nextflow/73/52b1308825f8657df1a3a5c0c393b9/de/model.rds]"],
+      "pinned_via": ["receipts/discovery_rank_freeze.json:artifacts", "receipts/discovery_primary_execution.json:DE_provenance_sha256 -> work/statistical/discovery_primary/de/provenance.json:output_sha256[/home/analyst/te/work/nextflow/73/52b1308825f8657df1a3a5c0c393b9/de/model.rds]"],
       "provenance": {
         "path": "work/statistical/discovery_primary/de/provenance.json",
         "sha256": "ffc1066391cc4b55062a83ae9212c40210b80e2e92cda410712ae80894adbbeb",
-        "recorded_output_key": "/home/seedna2/te/work/nextflow/73/52b1308825f8657df1a3a5c0c393b9/de/model.rds"
+        "recorded_output_key": "/home/analyst/te/work/nextflow/73/52b1308825f8657df1a3a5c0c393b9/de/model.rds"
       }
     }
   },
