@@ -1,11 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title desc" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title desc" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, 'DejaVu Sans', Helvetica Neue, Arial, sans-serif">
   <title id="title">Host-controlled scRNA-seq filters 13/13 false endometriosis hits</title>
-  <desc id="desc">All 13 naive bulk hits failed the matched host-control criterion. Across paired peritoneal lesions and unaffected peritoneum, the integrated ranking gained 31.4 percentage points in direction agreement over naive expression in the paired-subject bootstrap.</desc>
+  <desc id="desc">Across 357,832 lesion single cells and 408 multi-site microarrays, all 13 naive bulk hits failed matched host-peritoneum control, whereas integrated host-decontaminated and genetics scoring gained 31.4 percentage points in direction agreement and identified RUNX1.</desc>
   <defs>
     <clipPath id="frame"><rect x="1" y="1" width="958" height="458" rx="12"/></clipPath>
-    <marker id="arrow" viewBox="0 0 8 10" refX="7" refY="5" markerWidth="8" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
-      <path d="M1 1 L7 5 L1 9" fill="none" stroke="#212427" stroke-width="1.5"/>
-    </marker>
   </defs>
   <rect x="1" y="1" width="958" height="458" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
   <g clip-path="url(#frame)">
@@ -23,66 +20,55 @@
     <text x="24" y="202" font-size="16" fill="#FFFFFF">scRNA-seq &amp;</text>
     <text x="24" y="223" font-size="16" fill="#FFFFFF">Human Genetics</text>
     <path d="M24 248 H231 M24 299 H231 M24 350 H231" fill="none" stroke="#29BA74" stroke-width="1"/>
-    <text x="24" y="280" font-size="15.5" fill="#FFFFFF" font-weight="600">Nextflow orchestration</text>
-    <text x="24" y="331" font-size="15.5" fill="#FFFFFF" font-weight="600">Docker replay</text>
-    <text x="24" y="382" font-size="15.5" fill="#FFFFFF" font-weight="600">CI verification</text>
+    <text x="24" y="280" font-size="15.5" fill="#FFFFFF" font-weight="600">357,832 lesion scRNA</text>
+    <text x="24" y="331" font-size="15.5" fill="#FFFFFF" font-weight="600">Nextflow + Docker</text>
+    <text x="24" y="382" font-size="15.5" fill="#FFFFFF" font-weight="600">SHA-256 sealed CI</text>
     <text x="24" y="439" font-size="14" fill="#A8F0B8" font-weight="600">Open source · MIT code</text>
   </g>
   <g>
     <text x="285" y="32" font-size="13" fill="#575757" font-weight="700" letter-spacing="1">SINGLE-CELL GENOMICS / TARGET PRIORITIZATION</text>
     <text x="285" y="70" font-size="27" fill="#03522D" font-weight="700">Host-controlled scRNA-seq filters</text>
     <text x="285" y="101" font-size="27" fill="#03522D" font-weight="700">13/13 false endometriosis hits</text>
-    <text x="285" y="132" font-size="16" fill="#575757">Donor-level lesion decontamination + human genetics</text>
-    <text x="285" y="153" font-size="16" fill="#575757">boosts cross-cohort agreement by +31.4 pp.</text>
+    <text x="285" y="132" font-size="16" fill="#575757">Paired host-peritoneum decontamination + human genetics</text>
+    <text x="285" y="153" font-size="16" fill="#575757">boosts cross-cohort agreement by +31.4 pp (sole Tier-1: RUNX1).</text>
   </g>
-  <g aria-label="Donor-Level scRNA-seq → Host Decontamination → Niche Crosstalk &amp; Network → Human Genetics Triangulation">
-    <path d="M394 201 H490" fill="none" stroke="#212427" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <path d="M558 201 H654" fill="none" stroke="#212427" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <path d="M722 201 H818" fill="none" stroke="#212427" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <circle cx="852" cy="201" r="26" fill="none" stroke="#29BA74" stroke-dasharray="5,4"/>
-    <g text-anchor="middle">
-      <circle cx="360" cy="201" r="18" fill="#03522D"/>
-      <text x="360" y="207" font-size="17" fill="#FFFFFF" font-weight="700">1</text>
-      <text x="360" y="249" font-size="15.5" fill="#212427" font-weight="700">Donor-Level</text>
-      <text x="360" y="269" font-size="15.5" fill="#212427" font-weight="700">scRNA-seq</text>
-    </g>
-    <g text-anchor="middle">
-      <circle cx="524" cy="201" r="18" fill="#29BA74"/>
-      <text x="524" y="207" font-size="17" fill="#03522D" font-weight="700">2</text>
-      <text x="524" y="249" font-size="15.5" fill="#212427" font-weight="700">Host</text>
-      <text x="524" y="269" font-size="15.5" fill="#212427" font-weight="700">Decontamination</text>
-    </g>
-    <g text-anchor="middle">
-      <circle cx="688" cy="201" r="18" fill="#03522D"/>
-      <text x="688" y="207" font-size="17" fill="#FFFFFF" font-weight="700">3</text>
-      <text x="688" y="249" font-size="15.5" fill="#212427" font-weight="700">Niche Crosstalk</text>
-      <text x="688" y="269" font-size="15.5" fill="#212427" font-weight="700">&amp; Network</text>
-    </g>
-    <g text-anchor="middle">
-      <circle cx="852" cy="201" r="18" fill="#29BA74"/>
-      <text x="852" y="207" font-size="17" fill="#03522D" font-weight="700">4</text>
-      <text x="852" y="249" font-size="15.5" fill="#212427" font-weight="700">Human Genetics</text>
-      <text x="852" y="269" font-size="15.5" fill="#212427" font-weight="700">Triangulation</text>
-    </g>
+  <g aria-label="1 Donor-Level scRNA-seq, 2 Host Decontamination, 3 Niche Crosstalk and Network, 4 Human Genetics Triangulation">
+    <path d="M384 201 H482" fill="none" stroke="#212427" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M476 196.5 L482 201 L476 205.5" fill="none" stroke="#212427" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M546 201 H644" fill="none" stroke="#212427" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M638 196.5 L644 201 L638 205.5" fill="none" stroke="#212427" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M708 201 H802" fill="none" stroke="#212427" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M796 196.5 L802 201 L796 205.5" fill="none" stroke="#212427" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="838" cy="201" r="26" fill="none" stroke="#29BA74" stroke-width="1.5" stroke-dasharray="5,4"/>
+    <circle cx="352" cy="201" r="18" fill="#03522D"/>
+    <text x="352" y="207" font-size="17" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+    <text x="352" y="249" font-size="15" fill="#212427" font-weight="700" text-anchor="middle">Donor-Level</text>
+    <text x="352" y="269" font-size="15" fill="#212427" font-weight="700" text-anchor="middle">scRNA-seq</text>
+    <circle cx="514" cy="201" r="18" fill="#29BA74"/>
+    <text x="514" y="207" font-size="17" fill="#03522D" font-weight="700" text-anchor="middle">2</text>
+    <text x="514" y="249" font-size="15" fill="#212427" font-weight="700" text-anchor="middle">Host</text>
+    <text x="514" y="269" font-size="15" fill="#212427" font-weight="700" text-anchor="middle">Decontamination</text>
+    <circle cx="676" cy="201" r="18" fill="#03522D"/>
+    <text x="676" y="207" font-size="17" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+    <text x="676" y="249" font-size="15" fill="#212427" font-weight="700" text-anchor="middle">Niche Crosstalk</text>
+    <text x="676" y="269" font-size="15" fill="#212427" font-weight="700" text-anchor="middle">&amp; Network</text>
+    <circle cx="838" cy="201" r="18" fill="#29BA74"/>
+    <text x="838" y="207" font-size="17" fill="#03522D" font-weight="700" text-anchor="middle">4</text>
+    <text x="838" y="249" font-size="15" fill="#212427" font-weight="700" text-anchor="middle">Human Genetics</text>
+    <text x="838" y="269" font-size="15" fill="#212427" font-weight="700" text-anchor="middle">Triangulation</text>
   </g>
   <g aria-label="Reported benchmark results">
-    <path d="M285 292 H932" stroke="#E2E8F0" fill="none"/>
-    <rect x="464" y="292" width="250" height="146" rx="6" fill="#D7FDEA"/>
-    <g>
-      <text x="299" y="349" font-size="40" fill="#197A56" font-weight="700">13/13</text>
-      <text x="299" y="379" font-size="15.5" fill="#212427" font-weight="700">Naive bulk hits</text>
-      <text x="299" y="405" font-size="13.5" fill="#575757">failed host control</text>
-    </g>
-    <g>
-      <text x="478" y="349" font-size="40" fill="#03522D" font-weight="700">+31.4 pp</text>
-      <text x="478" y="379" font-size="15.5" fill="#212427" font-weight="700">Direction agreement gain</text>
-      <text x="478" y="405" font-size="13.5" fill="#575757">Integrated vs naive · paired</text>
-    </g>
-    <g>
-      <text x="735" y="349" font-size="40" fill="#197A56" font-weight="700">0.684</text>
-      <text x="735" y="379" font-size="15.5" fill="#212427" font-weight="700">Lesion program AUC</text>
-      <text x="735" y="405" font-size="13.5" fill="#575757">Lesions vs host peritoneum</text>
-    </g>
+    <path d="M285 292 H930" stroke="#E2E8F0" fill="none"/>
+    <rect x="464" y="292" width="246" height="146" rx="6" fill="#D7FDEA"/>
+    <text x="299" y="349" font-size="40" fill="#197A56" font-weight="700">13/13</text>
+    <text x="299" y="379" font-size="15.5" fill="#212427" font-weight="700">Naive bulk hits</text>
+    <text x="299" y="405" font-size="13.5" fill="#575757">failed host control</text>
+    <text x="478" y="349" font-size="40" fill="#03522D" font-weight="700">+31.4 pp</text>
+    <text x="478" y="379" font-size="15.5" fill="#212427" font-weight="700">Direction agreement gain</text>
+    <text x="478" y="405" font-size="13.5" fill="#575757">Integrated vs naive · paired</text>
+    <text x="728" y="349" font-size="40" fill="#197A56" font-weight="700">0.684</text>
+    <text x="728" y="379" font-size="15.5" fill="#212427" font-weight="700">Lesion program AUC</text>
+    <text x="728" y="405" font-size="13.5" fill="#575757">Lesions vs host peritoneum</text>
   </g>
   <rect x="1" y="1" width="958" height="458" rx="12" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
 </svg>
